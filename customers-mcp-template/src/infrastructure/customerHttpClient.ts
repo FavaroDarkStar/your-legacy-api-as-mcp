@@ -22,7 +22,7 @@ export class CustomerHttpClient {
     
     async getCustomerById(id: string) : Promise<Customer | null>{
         const res = await fetch(`${this.baseUrl}/customers/${id}`)
-        if(res.status === 400) return null
+        if(res.status === 400 || res.status === 404) return null
         return res.json() as Promise<Customer>
     }
 

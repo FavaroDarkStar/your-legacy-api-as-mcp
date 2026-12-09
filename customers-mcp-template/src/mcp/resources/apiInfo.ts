@@ -14,7 +14,7 @@ export function registerApiInfoResource(
             contents: [{
                 uri: "customers://api-info",
                 mimeType: "text/plain",
-                text: `This MCP server wraps the customers REST API at ${baseUrl}`
+                text: `This MCP server wraps the customers REST API at ${baseUrl}. Tools: list_customers, create_customer, get_customer, update_customer, delete_customer. Fields: _id, name, phone.`
             }]
         })
     )

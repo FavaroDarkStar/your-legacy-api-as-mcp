@@ -7,12 +7,16 @@ Servidor local, em stdio, que expõe o CRUD de clientes da API em `http://localh
 | Capacidade | Nome |
 |---|---|
 | Tool | `list_customers` |
-| Tool | `create_customers` |
+| Tool | `create_customer` |
 | Tool | `get_customer` |
 | Tool | `update_customer` |
 | Tool | `delete_customer` |
 | Resource | `customers://api-info` |
-| Prompt | `find_customer_prompt` |
+| Prompt | `list_customers_prompt` |
+| Prompt | `create_customer_prompt` |
+| Prompt | `get_customer_prompt` |
+| Prompt | `update_customer_prompt` |
+| Prompt | `delete_customer_prompt` |
 
 A API legada precisa estar no ar antes de `npm start`, `npm test` ou `npm run mcp:inspect`.
 

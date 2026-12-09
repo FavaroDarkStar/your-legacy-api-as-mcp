@@ -3,12 +3,12 @@ import { CustomerService } from "../../application/customerService.ts";
 import { CustomerSchema } from "../../domain/customer.ts";
 import { z } from "zod/v3";
 
-export function registerCreateCustomersTool(
+export function registerCreateCustomerTool(
     server: McpServer,
     service: CustomerService
 ) {
     server.registerTool(
-        'create_customers',
+        'create_customer',
         {
             description: 'Create a customer',
             inputSchema: {

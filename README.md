@@ -2,7 +2,7 @@
 
 Projeto de estudos da pós-graduação em **Engenharia de Software com IA Aplicada** (UniPDS), disciplina **Model Context Protocol (MCP)**, **módulo 5**.
 
-No material da disciplina, este módulo é a Unidade 5, *Transformando Sistemas Legados em Servidores MCP*. O ponto de partida foi o template da aula. O que está neste repositório é o concluído em aula: a API legada de clientes e o servidor MCP que a expõe, com tools, resource, prompt e testes com um cliente MCP.
+No material da disciplina, este módulo é a Unidade 5, *Transformando Sistemas Legados em Servidores MCP*. O ponto de partida foi o template da aula. A API legada e o CRUD do servidor MCP foram concluídos em aula. Depois da aula, prompts, resource e testes foram completados com spec driven development (SDD).
 
 ## O que tem aqui
 
@@ -16,14 +16,47 @@ A tool `get_customer` consulta a API pelo `_id`. Nome e telefone são filtrados 
 | Capacidade | Nome | Descrição |
 |---|---|---|
 | Tool | `list_customers` | Lista os clientes |
-| Tool | `create_customers` | Cria um cliente com nome e telefone |
+| Tool | `create_customer` | Cria um cliente com nome e telefone |
 | Tool | `get_customer` | Busca por `_id`, nome ou telefone |
 | Tool | `update_customer` | Atualiza nome e/ou telefone pelo `_id` |
 | Tool | `delete_customer` | Remove um cliente pelo `_id` |
-| Resource | `customers://api-info` | Descreve a API REST que o servidor encapsula |
-| Prompt | `find_customer_prompt` | Pede ao agente para achar um cliente com `get_customer` ou `list_customers` |
+| Resource | `customers://api-info` | Descreve a API REST, as tools e os campos do cliente |
+| Prompt | `list_customers_prompt` | Pede ao agente para listar os clientes com `list_customers` |
+| Prompt | `create_customer_prompt` | Pede ao agente para criar um cliente com `create_customer` |
+| Prompt | `get_customer_prompt` | Pede ao agente para achar um cliente com `get_customer` |
+| Prompt | `update_customer_prompt` | Pede ao agente para atualizar um cliente com `update_customer` |
+| Prompt | `delete_customer_prompt` | Pede ao agente para remover um cliente com `delete_customer` |
 
 O servidor MCP chama `http://localhost:9999/v1`. A API precisa estar no ar antes do servidor e dos testes do MCP.
+
+## O que a aula entregou
+
+- A API de clientes em Fastify e MongoDB.
+- As tools `list_customers`, `create_customers`, `get_customer`, `update_customer` e `delete_customer`.
+- Um prompt, `find_customer_prompt`, e o resource `customers://api-info` com uma frase sobre a API.
+- Testes do caminho feliz de cada tool, com um cliente MCP.
+
+## O que foi feito depois da aula
+
+- A tool de criação passou a `create_customer`. A aula usava o plural `create_customers` para criar um cliente só. A lista continua `list_customers`.
+- O prompt de busca passou a `get_customer_prompt`, no nome da tool. Entraram `list_customers_prompt`, `create_customer_prompt`, `update_customer_prompt` e `delete_customer_prompt`. Cada um só monta a mensagem, em inglês, e cita a própria tool.
+- O resource continua um só. A description da aula foi mantida. O corpo agora cita a URL, as cinco tools e os campos `_id`, `name` e `phone`.
+- Os testes das tools criam um cliente com nome e telefone únicos, buscam por `_id`, telefone e um pedaço do nome, e leem de novo depois de atualizar e de apagar.
+- A busca por `_id` trata o 404 da API como cliente ausente. Sem isso, o teste do delete não recebia `customer` nulo.
+
+Caminhos de erro (`isError`, id inválido, API fora do ar) ficaram de fora de propósito.
+
+## Como isso foi feito com SDD
+
+O incremento seguiu o fluxo ideia, spec e plano. A implementação não saiu do que esses arquivos fecharam.
+
+| Etapa | Arquivo | Papel |
+|---|---|---|
+| Ideia | `ideas/customers-mcp/prompts-resources-e-testes.md` | Problema, decisões e o que ficava de fora |
+| Spec | `specs/customers-mcp/prompts-resources-e-testes/about.md` | Objetivo, escopo, requisitos e critérios de aceite |
+| Plano | `specs/customers-mcp/prompts-resources-e-testes/plan.md` | Tarefas, dependências e como verificar cada uma |
+
+A spec foi escrita e revisada antes do código. O plano saiu dela. O código, os testes e esta seção do README seguem esses dois arquivos.
 
 ## API legada
 
@@ -88,12 +121,12 @@ npm run test:dev
 
 O cliente de teste sobe o servidor por stdio. A suíte cobre:
 
-- listar clientes
-- criar um cliente e buscá-lo
-- atualizar um cliente
-- apagar um cliente
-- listar o resource `customers://api-info`
-- buscar o prompt `find_customer_prompt`
+- listar clientes e achar, pelo `_id`, um cliente criado na suíte
+- criar um cliente e buscá-lo por `_id`, telefone e um pedaço do nome
+- atualizar um cliente e ler o nome e o telefone novos
+- apagar um cliente e confirmar que a busca por `_id` não o encontra
+- ler o resource `customers://api-info`
+- buscar os prompts `list_customers_prompt`, `create_customer_prompt`, `get_customer_prompt`, `update_customer_prompt` e `delete_customer_prompt`
 
 ## Estrutura do servidor MCP
 
@@ -101,10 +134,10 @@ O cliente de teste sobe o servidor por stdio. A suíte cobre:
 customers-mcp-template/
   .vscode/mcp.json                         servidor no VS Code
   src/index.ts                             sobe o servidor no transporte stdio
-  src/mcp/server.ts                        registra tools, resource e prompt
+  src/mcp/server.ts                        registra tools, prompts e resource
   src/mcp/tools/                           list, create, get, update e delete
   src/mcp/resources/apiInfo.ts             resource customers://api-info
-  src/mcp/prompts/findCustomer.ts          prompt de busca
+  src/mcp/prompts/                         um prompt por tool
   src/domain/customer.ts                   schemas Zod do cliente
   src/application/customerService.ts       regras, inclusive a busca por nome e telefone
   src/infrastructure/customerHttpClient.ts chamadas HTTP para a API legada

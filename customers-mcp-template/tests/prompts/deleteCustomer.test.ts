@@ -3,7 +3,7 @@ import assert from 'node:assert'
 import { createTestClient } from '../helpers.ts'
 import { Client } from '@modelcontextprotocol/sdk/client'
 
-describe('Customer Prompts', async () => {
+describe('Delete customer prompt', async () => {
   let client: Client
 
   before(async () => {
@@ -14,13 +14,13 @@ describe('Customer Prompts', async () => {
     await client.close()
   })
 
-  it('should return the find_customer_prompt', async () => {
+  it('should return the delete_customer_prompt', async () => {
     const result = await client.getPrompt({
-      name: 'find_customer_prompt',
-      arguments: { name: 'John' },
-    }) 
+      name: 'delete_customer_prompt',
+      arguments: { _id: 'abc123' },
+    })
     const text = result.messages[0].content
-    assert.ok('text' in text && text.text.includes('get_customer'), 'Prompt should reference the get_customer tool')
-    assert.ok('text' in text && text.text.includes('John'), 'Prompt should include the query')
+    assert.ok('text' in text && text.text.includes('delete_customer'), 'Prompt should reference the delete_customer tool')
+    assert.ok('text' in text && text.text.includes('abc123'), 'Prompt should include the _id')
   })
 })
