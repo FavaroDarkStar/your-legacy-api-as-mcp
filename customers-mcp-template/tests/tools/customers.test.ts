@@ -2,11 +2,11 @@ import { describe, it, after,before } from "node:test";
 import assert from "assert";
 import { Client } from "@modelcontextprotocol/sdk/client";
 import { createTestClient } from "../helpers.ts";
-import { type CreatedCustomer, type Customer } from "../../src/domain/customer.ts";
+import { type CustomerMutation, type Customer, type CustomerUpdate } from "../../src/domain/customer.ts";
 
 type CustomersResult = {structuredContent:  {customers: Customer[]}}
 type CustomerResult = {structuredContent:  {customer: Customer}}
-type CreatedCustomerResult = {structuredContent:  CreatedCustomer}
+type CustomerMutationResult = {structuredContent:  CustomerMutation}
 
 
 describe('Customers MCP Suite', () => {
@@ -29,30 +29,7 @@ describe('Customers MCP Suite', () => {
         )
     })
   
-    it('should create a customers', async() => {
-        const customer = {
-            name: 'Teste MCP',
-            phone: '1234567890'
-        }
-        const result = await client.callTool({
-            name: 'create_customers',
-            arguments: {
-                name:  customer.name,
-                phone: customer.phone
-            }
-        }) as unknown as CreatedCustomerResult
-
-        assert.ok(
-            result.structuredContent.id,
-            'Should contain id'
-        )
-        assert.deepStrictEqual(
-            result.structuredContent.message,
-            `user ${customer.name} created!`
-        )
-    })
-    
-    it('should create a customers', async() => {
+    it('should create and get a customer', async() => {
         const customer = {
             name: 'Teste MCP',
             phone: '1234567890'
@@ -78,6 +55,68 @@ describe('Customers MCP Suite', () => {
         assert.deepStrictEqual(
             result.structuredContent.customer.name,
             customer.name
+        )
+    })
+
+    it('should update a customer', async() => {
+        const customer = {
+            name: 'Teste MCP Create',
+            phone: '1234567890'
+        }
+
+        const { structuredContent: { id } } = await client.callTool({
+            name: 'create_customers',
+            arguments: customer
+        }) as unknown as CustomerMutationResult
+
+        const result = await client.callTool({
+            name: 'update_customer',
+            arguments: {
+                _id: id,
+                name: 'Teste MCP Updated',
+                phone: '0987654321'
+            } as unknown as CustomerUpdate
+        }) as unknown as CustomerMutationResult
+
+
+
+        assert.ok(
+            result.structuredContent.message,
+            'Should contain message'
+        )
+        assert.deepStrictEqual(
+            result.structuredContent.id,
+            id
+        )
+    })
+
+    it('should delete a customer', async() => {
+        const customer = {
+            name: 'Teste MCP Create',
+            phone: '1234567890'
+        }
+
+        const { structuredContent: { id } } = await client.callTool({
+            name: 'create_customers',
+            arguments: customer
+        }) as unknown as CustomerMutationResult
+
+        const result = await client.callTool({
+            name: 'delete_customer',
+            arguments: {
+                _id: id,
+            } as unknown as CustomerMutation
+        }) as unknown as CustomerMutationResult
+
+        assert.deepStrictEqual(
+            result.structuredContent.message,
+            `User ${id} deleted!`,
+            'Should show deleted message'
+        )
+
+        assert.equal(
+            result.structuredContent.id,
+            id
         )
     })
 })
